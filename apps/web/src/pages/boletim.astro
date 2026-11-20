@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Boletim">
+  <section class="card">
+    <h1>Boletim</h1>
+    <p>Carregando notas da API de leitura…</p>
+    <ul id="notas" aria-live="polite"></ul>
+  </section>
+
+  <script>
+    const list = document.querySelector<HTMLUListElement>('#notas')!;
+    try {
+      const res = await fetch('http://localhost:8000/students');
+      if (res.ok) {
+        const data = await res.json();
+        list.innerHTML = data.items
+          .map((s: { nome: string; matricula: string }) => `<li>${s.nome} — ${s.matricula}</li>`)
+          .join('');
+      } else {
+        list.innerHTML = '<li>Não foi possível carregar.</li>';
+      }
+    } catch {
+      list.innerHTML = '<li>API indisponível.</li>';
+    }
+  </script>
+</BaseLayout>

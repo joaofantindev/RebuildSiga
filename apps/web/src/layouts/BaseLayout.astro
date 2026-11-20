@@ -1,0 +1,37 @@
+---
+import { tokens } from '@siga/shared';
+interface Props { title: string }
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — SIGA Etec</title>
+    <style define:vars={{ primary: tokens.color.primary, bg: tokens.color.background, text: tokens.color.text, radius: tokens.radius.md }}>
+      :root { font-family: Inter, system-ui, sans-serif; color: var(--text); background: var(--bg); }
+      body { margin: 0; padding: 2rem; }
+      header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+      .logo { color: var(--primary); font-size: 1.5rem; font-weight: 700; }
+      nav a { margin-right: 1rem; color: var(--text); }
+      a:focus-visible, button:focus-visible, input:focus-visible {
+        outline: 3px solid var(--primary); outline-offset: 2px;
+      }
+      .card { background: #fff; border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 1px 4px #0001; }
+      button { background: var(--primary); color: #fff; border: 0; border-radius: var(--radius); padding: .75rem 1.25rem; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="logo">SIGA</span>
+      <nav aria-label="Navegação principal">
+        <a href="/">Início</a>
+        <a href="/login">Entrar</a>
+        <a href="/boletim">Boletim</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+  </body>
+</html>

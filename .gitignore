@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.harness/coverage/
+.astro/
+*.log
+.env
+__pycache__/
+*.pyc
+.venv/

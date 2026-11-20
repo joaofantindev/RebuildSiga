@@ -1,0 +1,27 @@
+{
+  "name": "siga-etec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Refazimento do SIGA (Etec) — SDD + Harness",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "harness:unit": "vitest run --config .harness/vitest.config.ts .harness/unit",
+    "harness:integration": "vitest run --config .harness/vitest.config.ts .harness/integration",
+    "harness:contract": "vitest run --config .harness/vitest.config.ts .harness/contract",
+    "harness:e2e": "vitest run --config .harness/vitest.config.ts .harness/e2e",
+    "harness:all": "npm run harness:unit && npm run harness:integration && npm run harness:contract",
+    "sdd:check": "node scripts/sdd-check.mjs",
+    "dev:web": "npm run dev -w @siga/web",
+    "dev:api": "npm run dev -w @siga/api-nest",
+    "dev:read": "cd apps/api-fastapi && python -m uvicorn app.main:app --reload --port 8000"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4",
+    "tsx": "^4.20.5",
+    "@types/node": "^24.5.2"
+  }
+}

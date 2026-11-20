@@ -1,0 +1,175 @@
+openapi: 3.1.0
+info:
+  title: SIGA-Etec API
+  version: 0.1.0
+  description: Contrato único compartilhado entre Nest.js (escrita) e FastAPI (leitura).
+servers:
+  - url: http://localhost:3000
+    description: Nest.js (comandos/escrita)
+  - url: http://localhost:8000
+    description: FastAPI (queries/leitura)
+
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Tokens emitidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '401': { description: Credenciais inválidas }
+        '429': { description: Rate limit }
+
+  /auth/refresh:
+    post:
+      operationId: refresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: Novo par de tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '401': { description: Token inválido ou reutilizado }
+
+  /auth/me:
+    get:
+      operationId: me
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Identidade e perfis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Lista paginada
+          headers:
+            X-Replica-Lag:
+              description: Lag de replicação em segundos
+              schema: { type: number }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedStudents'
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Aluno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Student' }
+        '404': { description: Não encontrado }
+
+  /grades:
+    post:
+      operationId: createGrade
+      tags: [grades]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeInput'
+      responses:
+        '201': { description: Nota criada }
+        '403': { description: Sem permissão na turma }
+        '422': { description: Valor fora de [0,10] }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, expiresIn]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, example: 900 }
+    Role:
+      type: string
+      enum: [aluno, professor, coordenador, admin]
+    User:
+      type: object
+      required: [id, nome, email, roles]
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+        email: { type: string, format: email }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/Role' }
+    Student:
+      type: object
+      required: [id, nome, matricula, email, ativo]
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+        matricula: { type: string }
+        email: { type: string, format: email }
+        ativo: { type: boolean }
+    PagedStudents:
+      type: object
+      required: [items, page, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Student' }
+        page: { type: integer }
+        total: { type: integer }
+    GradeInput:
+      type: object
+      required: [matriculaId, bimestre, valor]
+      properties:
+        matriculaId: { type: string, format: uuid }
+        bimestre: { type: integer, minimum: 1, maximum: 4 }
+        valor: { type: number, minimum: 0, maximum: 10 }

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Entrar">
+  <section class="card">
+    <h1>Entrar</h1>
+    <form id="login-form">
+      <label for="email">E-mail</label><br />
+      <input id="email" name="email" type="email" required autocomplete="username" /><br /><br />
+      <label for="password">Senha</label><br />
+      <input id="password" name="password" type="password" required autocomplete="current-password" minlength="8" /><br /><br />
+      <button type="submit">Entrar</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <script>
+    const form = document.querySelector<HTMLFormElement>('#login-form')!;
+    const status = document.querySelector<HTMLParagraphElement>('#status')!;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      status.textContent = 'Entrando…';
+      const data = new FormData(form);
+      try {
+        const res = await fetch('http://localhost:3000/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: data.get('email'), password: data.get('password') }),
+        });
+        status.textContent = res.ok ? 'Login realizado!' : 'Credenciais inválidas';
+      } catch {
+        status.textContent = 'Erro de conexão';
+      }
+    });
+  </script>
+</BaseLayout>
