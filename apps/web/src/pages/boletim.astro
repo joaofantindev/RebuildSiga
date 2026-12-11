@@ -1,4 +1,4 @@
----
+﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -10,20 +10,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p class="eyebrow">Consulta acadêmica</p>
     <h1 class="page-title">Boletim</h1>
     <p class="page-lead">
-      Acompanhe suas informações acadêmicas. Este ambiente inicial mostra dados de exemplo
-      fornecidos pela API de leitura.
+      Acompanhe notas, faltas e situação por disciplina. Faça login para ver seu boletim.
     </p>
   </div>
 
   <section class="card stack" aria-labelledby="boletim-title">
     <div class="section-top">
       <div>
-        <h2 id="boletim-title" class="section-title">Resumo do aluno</h2>
+        <h2 id="boletim-title" class="section-title">Resumo acadêmico</h2>
         <p class="muted" id="summary">Carregando informações...</p>
       </div>
       <div class="section-actions">
-        <span class="badge" id="count-badge">0 registros</span>
+        <span class="badge" id="periodo-badge">Período</span>
         <button id="refresh-btn" class="btn btn-secondary" type="button">Atualizar</button>
+      </div>
+    </div>
+
+    <div id="user-banner" class="user-banner" hidden>
+      <div>
+        <p class="user-name" id="user-name"></p>
+        <p class="muted" id="user-meta"></p>
+      </div>
+      <button id="logout-btn" class="btn btn-secondary btn-small" type="button">Sair</button>
+    </div>
+
+    <div class="stats-grid" aria-label="Indicadores">
+      <div class="stat">
+        <p class="stat-label">Média geral</p>
+        <p class="stat-value" id="stat-media">-</p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Frequência geral</p>
+        <p class="stat-value" id="stat-freq">-</p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Disciplinas</p>
+        <p class="stat-value" id="stat-disc">-</p>
       </div>
     </div>
 
@@ -33,63 +55,81 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <table>
         <thead>
           <tr>
-            <th scope="col">Aluno</th>
-            <th scope="col">Matrícula</th>
+            <th scope="col">Disciplina</th>
+            <th scope="col">B1</th>
+            <th scope="col">B2</th>
+            <th scope="col">B3</th>
+            <th scope="col">B4</th>
+            <th scope="col">Média</th>
+            <th scope="col">Faltas</th>
             <th scope="col">Situação</th>
           </tr>
         </thead>
         <tbody id="boletim-body">
-          <tr class="skeleton-row">
-            <td><span class="skeleton" style="width: 180px;"></span></td>
-            <td><span class="skeleton" style="width: 90px;"></span></td>
-            <td><span class="skeleton" style="width: 70px;"></span></td>
-          </tr>
-          <tr class="skeleton-row">
-            <td><span class="skeleton" style="width: 220px;"></span></td>
-            <td><span class="skeleton" style="width: 90px;"></span></td>
-            <td><span class="skeleton" style="width: 70px;"></span></td>
-          </tr>
-          <tr class="skeleton-row">
-            <td><span class="skeleton" style="width: 160px;"></span></td>
-            <td><span class="skeleton" style="width: 90px;"></span></td>
-            <td><span class="skeleton" style="width: 70px;"></span></td>
-          </tr>
+          <tr class="skeleton-row"><td colspan="8"><span class="skeleton" style="width: 100%;"></span></td></tr>
+          <tr class="skeleton-row"><td colspan="8"><span class="skeleton" style="width: 100%;"></span></td></tr>
+          <tr class="skeleton-row"><td colspan="8"><span class="skeleton" style="width: 100%;"></span></td></tr>
         </tbody>
       </table>
     </div>
 
     <p class="help">
-      Fonte: <code id="api-source"></code>. Em produção, esta tela exibirá o boletim do aluno autenticado.
+      Fonte: <code id="api-source"></code>. Dados de demonstração para o MVP.
     </p>
   </section>
 
   <script>
-    type Student = {
-      id: string;
-      nome: string;
-      matricula: string;
-      email?: string;
-      ativo: boolean;
+    import { getUser, clearSession } from '../lib/session';
+
+    type GradeItem = {
+      disciplina: string;
+      professor: string;
+      b1: number | null;
+      b2: number | null;
+      b3: number | null;
+      b4: number | null;
+      media: number | null;
+      faltas: number;
+      situacao: string;
     };
+    type Student = { nome: string; matricula: string; curso?: string; turma?: string; ativo: boolean };
+    type Boletim = { aluno: Student; periodo: string; disciplinas: GradeItem[]; mediaGeral: number | null; frequenciaGeral: number | null };
 
     const body = document.querySelector<HTMLTableSectionElement>('#boletim-body');
     const status = document.querySelector<HTMLDivElement>('#status');
     const summary = document.querySelector<HTMLParagraphElement>('#summary');
-    const countBadge = document.querySelector<HTMLSpanElement>('#count-badge');
+    const periodoBadge = document.querySelector<HTMLSpanElement>('#periodo-badge');
     const refreshBtn = document.querySelector<HTMLButtonElement>('#refresh-btn');
     const tableWrap = document.querySelector<HTMLDivElement>('#table-wrap');
     const apiSource = document.querySelector<HTMLElement>('#api-source');
+    const userBanner = document.querySelector<HTMLDivElement>('#user-banner');
+    const userName = document.querySelector<HTMLParagraphElement>('#user-name');
+    const userMeta = document.querySelector<HTMLParagraphElement>('#user-meta');
+    const logoutBtn = document.querySelector<HTMLButtonElement>('#logout-btn');
+    const statMedia = document.querySelector<HTMLParagraphElement>('#stat-media');
+    const statFreq = document.querySelector<HTMLParagraphElement>('#stat-freq');
+    const statDisc = document.querySelector<HTMLParagraphElement>('#stat-disc');
 
     const apiBase = (import.meta.env.PUBLIC_API_READ_URL || 'http://localhost:8000').replace(/\/$/, '');
-    if (apiSource) apiSource.textContent = `${apiBase}/students`;
+    const user = getUser();
+    const matricula = user?.matricula || '2026001';
+    if (apiSource) apiSource.textContent = `${apiBase}/boletim/${matricula}`;
+
+    if (user && userBanner) {
+      userBanner.hidden = false;
+      if (userName) userName.textContent = user.nome;
+      if (userMeta) userMeta.textContent = `${user.email}${user.matricula ? ' · Matrícula ' + user.matricula : ''}`;
+    }
+
+    logoutBtn?.addEventListener('click', () => {
+      clearSession();
+      window.location.href = '/login';
+    });
 
     const escapeHtml = (value: string) =>
-      value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    const fmt = (n: number | null | undefined) => (n === null || n === undefined ? '-' : Number(n).toFixed(1).replace('.0', '.0'));
 
     const setStatus = (message: string, kind: 'info' | 'error' | 'success' = 'info') => {
       if (!status) return;
@@ -97,74 +137,48 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       status.className = kind === 'error' ? 'alert alert-error' : kind === 'success' ? 'alert alert-success' : 'alert';
     };
 
-    const renderRows = (items: Student[]) => {
+    const renderRows = (items: GradeItem[]) => {
       if (!body) return;
       if (items.length === 0) {
-        body.innerHTML = `
-          <tr>
-            <td colspan="3">
-              <div class="empty">
-                <strong>Nenhum registro encontrado.</strong>
-                <span class="muted">Quando houver dados disponíveis, eles aparecerão aqui.</span>
-              </div>
-            </td>
-          </tr>`;
+        body.innerHTML = `<tr><td colspan="8"><div class="empty"><strong>Nenhuma disciplina encontrada.</strong><span class="muted">Quando houver lançamentos, eles aparecerão aqui.</span></div></td></tr>`;
         return;
       }
-
-      body.innerHTML = items
-        .map((student) => {
-          const nome = escapeHtml(student.nome || 'Aluno sem nome');
-          const matricula = escapeHtml(student.matricula || '-');
-          const situacao = student.ativo
-            ? '<span class="badge badge-success">Ativo</span>'
-            : '<span class="badge badge-muted">Inativo</span>';
-          return `
-            <tr>
-              <td>
-                <div class="student-cell">
-                  <span class="student-name">${nome}</span>
-                  <span class="student-meta">Registro acadêmico</span>
-                </div>
-              </td>
-              <td>${matricula}</td>
-              <td>${situacao}</td>
-            </tr>`;
-        })
-        .join('');
+      body.innerHTML = items.map((d) => `
+        <tr>
+          <td>
+            <div class="student-cell">
+              <span class="student-name">${escapeHtml(d.disciplina)}</span>
+              <span class="student-meta">${escapeHtml(d.professor)}</span>
+            </div>
+          </td>
+          <td>${fmt(d.b1)}</td>
+          <td>${fmt(d.b2)}</td>
+          <td>${fmt(d.b3)}</td>
+          <td>${fmt(d.b4)}</td>
+          <td><strong>${fmt(d.media)}</strong></td>
+          <td>${d.faltas ?? 0}</td>
+          <td><span class="badge ${d.situacao === 'Aprovado' ? 'badge-success' : d.situacao === 'Reprovado' ? 'badge-danger' : ''}">${escapeHtml(d.situacao || 'Cursando')}</span></td>
+        </tr>`).join('');
     };
 
     const loadBoletim = async () => {
       if (refreshBtn) refreshBtn.disabled = true;
       tableWrap?.setAttribute('aria-busy', 'true');
       setStatus('Buscando dados na API de leitura...', 'info');
-
       try {
-        const res = await fetch(`${apiBase}/students`, { headers: { Accept: 'application/json' } });
+        const res = await fetch(`${apiBase}/boletim/${encodeURIComponent(matricula)}`, { headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const data = await res.json();
-        const items: Student[] = Array.isArray(data.items) ? data.items : [];
-        renderRows(items);
-
-        const total = typeof data.total === 'number' ? data.total : items.length;
-        if (summary) summary.textContent = total > 0 ? 'Veja abaixo os registros disponíveis no momento.' : 'Não há registros para exibir agora.';
-        if (countBadge) countBadge.textContent = `${total} ${total === 1 ? 'registro' : 'registros'}`;
+        const data: Boletim = await res.json();
+        renderRows(data.disciplinas || []);
+        if (summary) summary.textContent = data.aluno ? `${data.aluno.nome} · ${data.aluno.curso || 'Curso'} · ${data.aluno.turma || ''}` : 'Boletim disponível.';
+        if (periodoBadge) periodoBadge.textContent = data.periodo || 'Período';
+        if (statMedia) statMedia.textContent = data.mediaGeral != null ? String(data.mediaGeral).replace('.', ',') : '-';
+        if (statFreq) statFreq.textContent = data.frequenciaGeral != null ? `${String(data.frequenciaGeral).replace('.', ',')}%` : '-';
+        if (statDisc) statDisc.textContent = String((data.disciplinas || []).length);
         setStatus('Dados carregados com sucesso.', 'success');
       } catch {
-        if (body) {
-          body.innerHTML = `
-            <tr>
-              <td colspan="3">
-                <div class="empty error">
-                  <strong>Não foi possível carregar o boletim.</strong>
-                  <span class="muted">Verifique se a API de leitura está em execução e tente novamente.</span>
-                </div>
-              </td>
-            </tr>`;
-        }
+        if (body) body.innerHTML = `<tr><td colspan="8"><div class="empty error"><strong>Não foi possível carregar o boletim.</strong><span class="muted">Verifique se a API de leitura está em execução e tente novamente.</span></div></td></tr>`;
         if (summary) summary.textContent = 'Ocorreu um problema ao buscar os dados.';
-        if (countBadge) countBadge.textContent = 'Indisponível';
         setStatus('A API de leitura não respondeu. Tente atualizar em alguns instantes.', 'error');
       } finally {
         if (refreshBtn) refreshBtn.disabled = false;
@@ -177,36 +191,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </script>
 
   <style>
-    .section-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      align-items: flex-start;
-      flex-wrap: wrap;
-    }
+    .section-top { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
     .section-title { font-size: 1.3rem; margin-bottom: 0.25rem; letter-spacing: -0.01em; }
     .section-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .user-banner { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1rem; background: var(--surfaceAlt); border: 1px solid var(--border); border-radius: 10px; flex-wrap: wrap; }
+    .user-banner[hidden] { display: none !important; }
+    .user-name { font-weight: 700; }
+    .btn-small { padding: 0.6rem 0.9rem; font-size: 0.88rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .stat { padding: 1rem; border: 1px solid var(--border); border-radius: 10px; background: #FCFDFE; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.35rem; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
     .student-cell { display: grid; gap: 0.1rem; }
     .student-name { font-weight: 600; color: var(--text); }
     .student-meta { font-size: 0.82rem; color: var(--muted); }
-    .badge-muted { background: #EEF2F7; color: var(--muted); }
+    .badge-danger { background: var(--dangerSoft); color: var(--danger); }
     .empty { display: grid; gap: 0.2rem; padding: 0.6rem 0; }
     .empty.error strong { color: #A32020; }
     .alert-error { background: var(--dangerSoft); border-color: #F2CACA; color: #A32020; }
     .alert-success { background: var(--successSoft); border-color: #CBE8D9; color: #166B4B; }
-    .skeleton {
-      display: inline-block;
-      height: 12px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #EDF1F6 25%, #F7F9FC 37%, #EDF1F6 63%);
-      background-size: 400% 100%;
-      animation: shimmer 1.2s ease-in-out infinite;
-      max-width: 100%;
-    }
+    .skeleton { display: inline-block; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #EDF1F6 25%, #F7F9FC 37%, #EDF1F6 63%); background-size: 400% 100%; animation: shimmer 1.2s ease-in-out infinite; max-width: 100%; }
     .skeleton-row td { padding: 1rem 0.75rem; }
-    @keyframes shimmer {
-      0% { background-position: 100% 0; }
-      100% { background-position: 0 0; }
-    }
+    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+    @media (max-width: 800px) { .stats-grid { grid-template-columns: 1fr; } }
   </style>
 </BaseLayout>
