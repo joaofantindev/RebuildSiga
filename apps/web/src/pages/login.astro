@@ -187,78 +187,85 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     });
   </script>
 
-  <style>
+    <style>
     .login-layout {
       display: grid;
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 1.25rem;
+      gap: 16px;
       align-items: start;
     }
-    .login-card { max-width: 680px; }
-    .card-head { margin-bottom: 1.25rem; display: grid; gap: 0.35rem; }
-    .card-head h2 { font-size: 1.35rem; letter-spacing: -0.01em; }
+    .login-card { max-width: 640px; animation: fadeInUp 300ms ease-out; }
+    .card-head { margin-bottom: 16px; display: grid; gap: 4px; padding-bottom: 16px; border-bottom: 1px solid #21262d; }
+    .card-head h2 { font-size: 20px; font-weight: 600; color: #e6edf3; }
     .label-row {
       display: flex;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 16px;
       align-items: baseline;
       flex-wrap: wrap;
     }
     .form-actions {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 16px;
       flex-wrap: wrap;
-      margin-top: 0.25rem;
+      margin-top: 8px;
     }
-    .form-actions .btn { min-width: 140px; }
-    .aside-card { background: linear-gradient(180deg, #1E1E1E 0%, #241F1F 100%); }
-    .aside-title { font-size: 1.35rem; margin: 0.35rem 0 1rem; letter-spacing: -0.01em; }
+    .form-actions .btn { min-width: 120px; }
+    .aside-card { background: #161b22; animation: fadeInUp 300ms ease-out 60ms both; }
+    .aside-title { font-size: 16px; font-weight: 600; margin: 8px 0 16px; color: #e6edf3; }
     .check-list {
       list-style: none;
       padding: 0;
-      margin: 0 0 1.25rem;
+      margin: 0 0 16px;
       display: grid;
-      gap: 0.85rem;
-      color: var(--muted);
+      gap: 12px;
+      color: #848d97;
+      font-size: 14px;
     }
-    .check-list li { display: flex; gap: 0.75rem; align-items: flex-start; }
+    .check-list li { display: flex; gap: 12px; align-items: flex-start; }
     .check {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       border-radius: 999px;
-      background: #3A2628;
-      color: #F2B8B8;
+      background: #1a2e22;
+      color: #3fb950;
       display: grid;
       place-items: center;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       flex: 0 0 auto;
+      margin-top: 2px;
     }
-    .env-note code { font-size: 0.85em; word-break: break-word; }
+    .env-note code { font-size: 12px; word-break: break-word; }
     .demo-box {
-      margin-top: 1.25rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #21262d;
     }
-    .demo-title { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 0.65rem; }
-    .demo-list { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .demo-title { font-size: 12px; font-weight: 600; color: #848d97; margin-bottom: 8px; }
+    .demo-list { display: flex; gap: 8px; flex-wrap: wrap; }
     .demo-chip {
-      border: 1px solid var(--border);
-      background: var(--surfaceAlt);
-      color: var(--text);
-      padding: 0.45rem 0.8rem;
+      border: 1px solid #30363d;
+      background: #21262d;
+      color: #c9d1d9;
+      padding: 5px 12px;
       border-radius: 999px;
       font: inherit;
-      font-size: 0.85rem;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
     }
-    .demo-chip:hover { border-color: #5A4545; background: #2A2525; }
+    .demo-chip:hover { border-color: #8b949e; background: #30363d; }
+    .demo-chip:active { background: #21262d; }
     @media (max-width: 900px) {
       .login-layout { grid-template-columns: 1fr; }
       .login-card { max-width: none; }
     }
   </style>
 </BaseLayout>
+
+
 
 
