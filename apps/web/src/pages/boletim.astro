@@ -199,7 +199,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .user-name { font-weight: 700; }
     .btn-small { padding: 0.6rem 0.9rem; font-size: 0.88rem; }
     .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-    .stat { padding: 1rem; border: 1px solid var(--border); border-radius: 10px; background: #FCFAFA; }
+    .stat { padding: 1rem; border: 1px solid var(--border); border-radius: 10px; background: #252323; }
     .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.35rem; }
     .stat-value { font-size: 1.6rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
     .student-cell { display: grid; gap: 0.1rem; }
@@ -207,13 +207,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .student-meta { font-size: 0.82rem; color: var(--muted); }
     .badge-danger { background: var(--dangerSoft); color: var(--danger); }
     .empty { display: grid; gap: 0.2rem; padding: 0.6rem 0; }
-    .empty.error strong { color: #A94444; }
-    .alert-error { background: #FBEFEE; border-color: #F0D6D6; color: #A94444; }
-    .alert-success { background: #EFF6F1; border-color: #DCEADE; color: #567A63; }
-    .skeleton { display: inline-block; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #F3ECEC 25%, #FBF7F7 37%, #F3ECEC 63%); background-size: 400% 100%; animation: shimmer 1.2s ease-in-out infinite; max-width: 100%; }
+    .empty.error strong { color: #F2A8A8; }
+    .alert-error { background: #3A2628; border-color: #5A3A3C; color: #F2A8A8; }
+    .alert-success { background: #1F2D27; border-color: #2E4038; color: #A8D4BC; }
+    .skeleton { display: inline-block; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #2A2A2A 25%, #333030 37%, #2A2A2A 63%); background-size: 400% 100%; animation: shimmer 1.2s ease-in-out infinite; max-width: 100%; }
     .skeleton-row td { padding: 1rem 0.75rem; }
     @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
     @media (max-width: 800px) { .stats-grid { grid-template-columns: 1fr; } }
   </style>
 </BaseLayout>
+
+
 
