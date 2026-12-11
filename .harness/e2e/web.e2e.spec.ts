@@ -17,15 +17,15 @@ describe('SPEC-005 — Web (E2E)', () => {
   });
 
   it('CA-005.4: tokens de design possuem contraste adequado', () => {
-    // Identidade: preto, vermelho e branco (base clara, texto escuro)
-    expect(tokens.color.primary).toBe('#C45C5C');
-    expect(tokens.color.surface).toBe('#FFFFFF');
-    expect(tokens.color.text).toBe('#1A1A1A');
+    // Tema dark: preto/cinza escuro + vermelho + branco
+    expect(tokens.color.primary).toBe('#E07A7A');
+    expect(tokens.color.surface).toBe('#1E1E1E');
+    expect(tokens.color.text).toBe('#F2ECEC');
   });
 
   it('CA-005.3: layout define foco visível via tokens', () => {
     expect(tokens.radius.md).toBe('12px');
-    expect(tokens.font.family).toContain('Plus Jakarta Sans');
+    expect(tokens.font.family).toContain('Roboto');
   });
 
   it.skipIf(!process.env.PLAYWRIGHT_BASE_URL)('CA-005.2: nota aparece após lançamento', async () => {
