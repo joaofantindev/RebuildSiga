@@ -1,22 +1,22 @@
 ﻿/** Design tokens — fonte única para Astro e componentes. @sdd SPEC-005 */
 export const tokens = {
   color: {
-    primary: '#C45C5C',
-    primaryDark: '#A94444',
-    primarySoft: '#F8EDED',
-    surface: '#FFFFFF',
-    surfaceAlt: '#FBF7F6',
-    background: '#FAF7F6',
-    border: '#EADDDD',
-    text: '#1A1A1A',
-    textMuted: '#6B6464',
-    success: '#6A9A78',
-    successSoft: '#EFF6F1',
-    warning: '#D2A86A',
-    warningSoft: '#FBF6EE',
-    danger: '#C45C5C',
-    dangerSoft: '#FBEFEE',
-    ink: '#141414',
+    primary: '#E07A7A',
+    primaryDark: '#CC6666',
+    primarySoft: '#3A2628',
+    surface: '#1E1E1E',
+    surfaceAlt: '#252525',
+    background: '#121212',
+    border: '#3A3333',
+    text: '#F2ECEC',
+    textMuted: '#B8AEAE',
+    success: '#81B29A',
+    successSoft: '#1F2D27',
+    warning: '#E6C38A',
+    warningSoft: '#2E2A22',
+    danger: '#E07A7A',
+    dangerSoft: '#3A2628',
+    ink: '#FFFFFF',
   },
   space: {
     xs: '4px',
@@ -29,11 +29,11 @@ export const tokens = {
   radius: {
     sm: '8px',
     md: '12px',
-    lg: '18px',
+    lg: '16px',
     pill: '999px',
   },
   font: {
-    family: '"Plus Jakarta Sans", "DM Sans", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    family: '"Roboto", "Noto Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
     sizes: {
       sm: '0.875rem',
       base: '1rem',
@@ -43,8 +43,8 @@ export const tokens = {
     },
   },
   shadow: {
-    sm: '0 2px 6px rgba(26, 26, 26, 0.04), 0 1px 2px rgba(26, 26, 26, 0.03)',
-    md: '0 10px 28px rgba(26, 26, 26, 0.07)',
+    sm: '0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3)',
+    md: '0 6px 18px rgba(0, 0, 0, 0.38)',
   },
 } as const;
 
