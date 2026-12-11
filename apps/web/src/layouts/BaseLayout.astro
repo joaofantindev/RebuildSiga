@@ -1,7 +1,18 @@
 ---
 import { tokens } from '@siga/shared';
-interface Props { title: string }
-const { title } = Astro.props;
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Portal acadêmico SIGA para alunos e professores da Etec.' } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const navItems = [
+  { href: '/', label: 'Início' },
+  { href: '/boletim', label: 'Boletim' },
+  { href: '/login', label: 'Entrar' },
+];
 ---
 
 <!doctype html>
@@ -9,29 +20,326 @@ const { title } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} — SIGA Etec</title>
-    <style define:vars={{ primary: tokens.color.primary, bg: tokens.color.background, text: tokens.color.text, radius: tokens.radius.md }}>
-      :root { font-family: Inter, system-ui, sans-serif; color: var(--text); background: var(--bg); }
-      body { margin: 0; padding: 2rem; }
-      header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
-      .logo { color: var(--primary); font-size: 1.5rem; font-weight: 700; }
-      nav a { margin-right: 1rem; color: var(--text); }
-      a:focus-visible, button:focus-visible, input:focus-visible {
-        outline: 3px solid var(--primary); outline-offset: 2px;
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={tokens.color.primary} />
+    <title>{title} | SIGA Etec</title>
+    <style
+      define:vars={{
+        primary: tokens.color.primary,
+        primaryDark: tokens.color.primaryDark,
+        primarySoft: tokens.color.primarySoft,
+        bg: tokens.color.background,
+        surface: tokens.color.surface,
+        surfaceAlt: tokens.color.surfaceAlt,
+        border: tokens.color.border,
+        text: tokens.color.text,
+        muted: tokens.color.textMuted,
+        danger: tokens.color.danger,
+        dangerSoft: tokens.color.dangerSoft,
+        success: tokens.color.success,
+        successSoft: tokens.color.successSoft,
+        radius: tokens.radius.md,
+        radiusLg: tokens.radius.lg,
+        shadow: tokens.shadow.sm,
+        shadowMd: tokens.shadow.md,
+        font: tokens.font.family,
+      }}
+    >
+      :root {
+        color-scheme: light;
+        font-family: var(--font);
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.5;
       }
-      .card { background: #fff; border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 1px 4px #0001; }
-      button { background: var(--primary); color: #fff; border: 0; border-radius: var(--radius); padding: .75rem 1.25rem; cursor: pointer; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      img { max-width: 100%; display: block; }
+      a { color: var(--primaryDark); }
+      a:hover { color: var(--primary); }
+      p, h1, h2, h3, h4 { margin: 0; }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: auto;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+        width: auto;
+        height: auto;
+        padding: 0.75rem 1rem;
+        background: var(--surface);
+        color: var(--primaryDark);
+        border-radius: var(--radius);
+        box-shadow: var(--shadowMd);
+        z-index: 1000;
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      .container {
+        width: min(1120px, calc(100% - 2rem));
+        margin: 0 auto;
+      }
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 0;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.85rem;
+        text-decoration: none;
+        color: inherit;
+        min-width: 0;
+      }
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary) 0%, #0a8f7a 100%);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+        box-shadow: var(--shadow);
+        flex: 0 0 auto;
+      }
+      .brand-name {
+        display: block;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: var(--text);
+      }
+      .brand-sub {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .main-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+      .main-nav a {
+        text-decoration: none;
+        color: var(--muted);
+        padding: 0.65rem 0.9rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      .main-nav a:hover {
+        color: var(--text);
+        background: var(--surfaceAlt);
+      }
+      .main-nav a[aria-current='page'] {
+        color: var(--primaryDark);
+        background: var(--primarySoft);
+      }
+      .page-main {
+        padding: 2rem 0 3rem;
+      }
+      .page-hero {
+        margin-bottom: 1.5rem;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--primaryDark);
+        margin-bottom: 0.75rem;
+      }
+      .page-title {
+        font-size: clamp(1.8rem, 4vw, 2.8rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.6rem;
+      }
+      .page-lead {
+        color: var(--muted);
+        font-size: 1.05rem;
+        max-width: 68ch;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radiusLg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+      }
+      .stack { display: grid; gap: 1rem; }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .muted { color: var(--muted); }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background: var(--primary);
+        color: #fff;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 0.8rem 1.15rem;
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 120ms ease, transform 120ms ease;
+      }
+      .btn:hover { background: var(--primaryDark); color: #fff; }
+      .btn:active { transform: translateY(1px); }
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .btn-secondary:hover { background: var(--surfaceAlt); color: var(--text); }
+      .field { display: grid; gap: 0.45rem; }
+      .field label { font-weight: 600; font-size: 0.92rem; }
+      .input {
+        width: 100%;
+        padding: 0.8rem 0.9rem;
+        border: 1px solid #B9C7DD;
+        border-radius: 10px;
+        font: inherit;
+        color: var(--text);
+        background: #fff;
+        min-height: 46px;
+      }
+      .input::placeholder { color: #7A869B; }
+      .help { font-size: 0.86rem; color: var(--muted); }
+      .status {
+        min-height: 1.25rem;
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+      .status[data-kind='error'] { color: var(--danger); }
+      .status[data-kind='success'] { color: var(--success); }
+      .alert {
+        padding: 0.9rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surfaceAlt);
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 560px; }
+      th, td { padding: 0.85rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+      th {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      tbody tr:hover { background: #FAFCFF; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: var(--primarySoft);
+        color: var(--primaryDark);
+      }
+      .badge-success { background: var(--successSoft); color: var(--success); }
+      .site-footer {
+        border-top: 1px solid var(--border);
+        padding: 1.5rem 0 2rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .footer-inner {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid #8AB4FF;
+        outline-offset: 2px;
+      }
+      @media (max-width: 900px) {
+        .grid-3 { grid-template-columns: 1fr; }
+        .grid-2 { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 640px) {
+        .page-main { padding-top: 1.25rem; }
+        .card { padding: 1.1rem; }
+        .main-nav { width: 100%; }
+        .main-nav a { flex: 1; text-align: center; }
+      }
     </style>
   </head>
   <body>
-    <header>
-      <span class="logo">SIGA</span>
-      <nav aria-label="Navegação principal">
-        <a href="/">Início</a>
-        <a href="/login">Entrar</a>
-        <a href="/boletim">Boletim</a>
-      </nav>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/" aria-label="SIGA Etec - página inicial">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>
+            <span class="brand-name">SIGA</span>
+            <span class="brand-sub">Sistema Acadêmico • Etec</span>
+          </span>
+        </a>
+        <nav class="main-nav" aria-label="Navegação principal">
+          {navItems.map((item) => (
+            <a href={item.href} aria-current={pathname === item.href ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
     </header>
-    <main><slot /></main>
+    <main id="conteudo" class="page-main">
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p><strong>SIGA Etec</strong> — portal acadêmico para a comunidade escolar.</p>
+        <p>Desenvolvido com foco em clareza, acessibilidade e desempenho.</p>
+      </div>
+    </footer>
   </body>
 </html>
