@@ -2,27 +2,211 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Boletim">
-  <section class="card">
-    <h1>Boletim</h1>
-    <p>Carregando notas da API de leitura…</p>
-    <ul id="notas" aria-live="polite"></ul>
+<BaseLayout
+  title="Boletim"
+  description="Consulte o boletim e o acompanhamento acadêmico no SIGA Etec."
+>
+  <div class="page-hero">
+    <p class="eyebrow">Consulta acadêmica</p>
+    <h1 class="page-title">Boletim</h1>
+    <p class="page-lead">
+      Acompanhe suas informações acadêmicas. Este ambiente inicial mostra dados de exemplo
+      fornecidos pela API de leitura.
+    </p>
+  </div>
+
+  <section class="card stack" aria-labelledby="boletim-title">
+    <div class="section-top">
+      <div>
+        <h2 id="boletim-title" class="section-title">Resumo do aluno</h2>
+        <p class="muted" id="summary">Carregando informações...</p>
+      </div>
+      <div class="section-actions">
+        <span class="badge" id="count-badge">0 registros</span>
+        <button id="refresh-btn" class="btn btn-secondary" type="button">Atualizar</button>
+      </div>
+    </div>
+
+    <div id="status" class="alert" role="status" aria-live="polite">Buscando dados na API de leitura...</div>
+
+    <div class="table-wrap" aria-busy="true" id="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Aluno</th>
+            <th scope="col">Matrícula</th>
+            <th scope="col">Situação</th>
+          </tr>
+        </thead>
+        <tbody id="boletim-body">
+          <tr class="skeleton-row">
+            <td><span class="skeleton" style="width: 180px;"></span></td>
+            <td><span class="skeleton" style="width: 90px;"></span></td>
+            <td><span class="skeleton" style="width: 70px;"></span></td>
+          </tr>
+          <tr class="skeleton-row">
+            <td><span class="skeleton" style="width: 220px;"></span></td>
+            <td><span class="skeleton" style="width: 90px;"></span></td>
+            <td><span class="skeleton" style="width: 70px;"></span></td>
+          </tr>
+          <tr class="skeleton-row">
+            <td><span class="skeleton" style="width: 160px;"></span></td>
+            <td><span class="skeleton" style="width: 90px;"></span></td>
+            <td><span class="skeleton" style="width: 70px;"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="help">
+      Fonte: <code id="api-source"></code>. Em produção, esta tela exibirá o boletim do aluno autenticado.
+    </p>
   </section>
 
   <script>
-    const list = document.querySelector<HTMLUListElement>('#notas')!;
-    try {
-      const res = await fetch('http://localhost:8000/students');
-      if (res.ok) {
-        const data = await res.json();
-        list.innerHTML = data.items
-          .map((s: { nome: string; matricula: string }) => `<li>${s.nome} — ${s.matricula}</li>`)
-          .join('');
-      } else {
-        list.innerHTML = '<li>Não foi possível carregar.</li>';
+    type Student = {
+      id: string;
+      nome: string;
+      matricula: string;
+      email?: string;
+      ativo: boolean;
+    };
+
+    const body = document.querySelector<HTMLTableSectionElement>('#boletim-body');
+    const status = document.querySelector<HTMLDivElement>('#status');
+    const summary = document.querySelector<HTMLParagraphElement>('#summary');
+    const countBadge = document.querySelector<HTMLSpanElement>('#count-badge');
+    const refreshBtn = document.querySelector<HTMLButtonElement>('#refresh-btn');
+    const tableWrap = document.querySelector<HTMLDivElement>('#table-wrap');
+    const apiSource = document.querySelector<HTMLElement>('#api-source');
+
+    const apiBase = (import.meta.env.PUBLIC_API_READ_URL || 'http://localhost:8000').replace(/\/$/, '');
+    if (apiSource) apiSource.textContent = `${apiBase}/students`;
+
+    const escapeHtml = (value: string) =>
+      value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const setStatus = (message: string, kind: 'info' | 'error' | 'success' = 'info') => {
+      if (!status) return;
+      status.textContent = message;
+      status.className = kind === 'error' ? 'alert alert-error' : kind === 'success' ? 'alert alert-success' : 'alert';
+    };
+
+    const renderRows = (items: Student[]) => {
+      if (!body) return;
+      if (items.length === 0) {
+        body.innerHTML = `
+          <tr>
+            <td colspan="3">
+              <div class="empty">
+                <strong>Nenhum registro encontrado.</strong>
+                <span class="muted">Quando houver dados disponíveis, eles aparecerão aqui.</span>
+              </div>
+            </td>
+          </tr>`;
+        return;
       }
-    } catch {
-      list.innerHTML = '<li>API indisponível.</li>';
-    }
+
+      body.innerHTML = items
+        .map((student) => {
+          const nome = escapeHtml(student.nome || 'Aluno sem nome');
+          const matricula = escapeHtml(student.matricula || '-');
+          const situacao = student.ativo
+            ? '<span class="badge badge-success">Ativo</span>'
+            : '<span class="badge badge-muted">Inativo</span>';
+          return `
+            <tr>
+              <td>
+                <div class="student-cell">
+                  <span class="student-name">${nome}</span>
+                  <span class="student-meta">Registro acadêmico</span>
+                </div>
+              </td>
+              <td>${matricula}</td>
+              <td>${situacao}</td>
+            </tr>`;
+        })
+        .join('');
+    };
+
+    const loadBoletim = async () => {
+      if (refreshBtn) refreshBtn.disabled = true;
+      tableWrap?.setAttribute('aria-busy', 'true');
+      setStatus('Buscando dados na API de leitura...', 'info');
+
+      try {
+        const res = await fetch(`${apiBase}/students`, { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        const items: Student[] = Array.isArray(data.items) ? data.items : [];
+        renderRows(items);
+
+        const total = typeof data.total === 'number' ? data.total : items.length;
+        if (summary) summary.textContent = total > 0 ? 'Veja abaixo os registros disponíveis no momento.' : 'Não há registros para exibir agora.';
+        if (countBadge) countBadge.textContent = `${total} ${total === 1 ? 'registro' : 'registros'}`;
+        setStatus('Dados carregados com sucesso.', 'success');
+      } catch {
+        if (body) {
+          body.innerHTML = `
+            <tr>
+              <td colspan="3">
+                <div class="empty error">
+                  <strong>Não foi possível carregar o boletim.</strong>
+                  <span class="muted">Verifique se a API de leitura está em execução e tente novamente.</span>
+                </div>
+              </td>
+            </tr>`;
+        }
+        if (summary) summary.textContent = 'Ocorreu um problema ao buscar os dados.';
+        if (countBadge) countBadge.textContent = 'Indisponível';
+        setStatus('A API de leitura não respondeu. Tente atualizar em alguns instantes.', 'error');
+      } finally {
+        if (refreshBtn) refreshBtn.disabled = false;
+        tableWrap?.setAttribute('aria-busy', 'false');
+      }
+    };
+
+    refreshBtn?.addEventListener('click', loadBoletim);
+    loadBoletim();
   </script>
+
+  <style>
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .section-title { font-size: 1.3rem; margin-bottom: 0.25rem; letter-spacing: -0.01em; }
+    .section-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .student-cell { display: grid; gap: 0.1rem; }
+    .student-name { font-weight: 600; color: var(--text); }
+    .student-meta { font-size: 0.82rem; color: var(--muted); }
+    .badge-muted { background: #EEF2F7; color: var(--muted); }
+    .empty { display: grid; gap: 0.2rem; padding: 0.6rem 0; }
+    .empty.error strong { color: #A32020; }
+    .alert-error { background: var(--dangerSoft); border-color: #F2CACA; color: #A32020; }
+    .alert-success { background: var(--successSoft); border-color: #CBE8D9; color: #166B4B; }
+    .skeleton {
+      display: inline-block;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #EDF1F6 25%, #F7F9FC 37%, #EDF1F6 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.2s ease-in-out infinite;
+      max-width: 100%;
+    }
+    .skeleton-row td { padding: 1rem 0.75rem; }
+    @keyframes shimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: 0 0; }
+    }
+  </style>
 </BaseLayout>
