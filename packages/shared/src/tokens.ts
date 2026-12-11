@@ -1,21 +1,22 @@
-/** Design tokens — fonte única para Astro e componentes. @sdd SPEC-005 */
+﻿/** Design tokens — fonte única para Astro e componentes. @sdd SPEC-005 */
 export const tokens = {
   color: {
-    primary: '#0B5FFF',
-    primaryDark: '#0043C8',
-    primarySoft: '#E8F1FF',
+    primary: '#C94A4A',
+    primaryDark: '#A83A3A',
+    primarySoft: '#F9EAEA',
     surface: '#FFFFFF',
-    surfaceAlt: '#F0F4FA',
-    background: '#F5F7FB',
-    border: '#D9E2F0',
-    text: '#1B1F2A',
-    textMuted: '#5B6478',
-    success: '#1B8F5A',
-    successSoft: '#E8F7F1',
-    warning: '#B46800',
-    warningSoft: '#FFF6E5',
-    danger: '#C62828',
-    dangerSoft: '#FDECEC',
+    surfaceAlt: '#FBF6F6',
+    background: '#FAF7F7',
+    border: '#E8DCDC',
+    text: '#1A1A1A',
+    textMuted: '#6A6464',
+    success: '#5E8C6B',
+    successSoft: '#EEF6F0',
+    warning: '#C89A5B',
+    warningSoft: '#FBF5EC',
+    danger: '#C94A4A',
+    dangerSoft: '#FBECEC',
+    ink: '#141414',
   },
   space: {
     xs: '4px',
@@ -26,13 +27,13 @@ export const tokens = {
     xxl: '48px',
   },
   radius: {
-    sm: '4px',
-    md: '8px',
-    lg: '12px',
+    sm: '6px',
+    md: '12px',
+    lg: '18px',
     pill: '999px',
   },
   font: {
-    family: 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+    family: '"Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
     sizes: {
       sm: '0.875rem',
       base: '1rem',
@@ -42,8 +43,8 @@ export const tokens = {
     },
   },
   shadow: {
-    sm: '0 1px 2px rgba(27, 31, 42, 0.06), 0 1px 3px rgba(27, 31, 42, 0.08)',
-    md: '0 8px 24px rgba(27, 31, 42, 0.08)',
+    sm: '0 2px 6px rgba(26, 26, 26, 0.04), 0 1px 2px rgba(26, 26, 26, 0.03)',
+    md: '0 10px 28px rgba(26, 26, 26, 0.07)',
   },
 } as const;
 
