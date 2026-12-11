@@ -1,4 +1,4 @@
----
+﻿---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -59,6 +59,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <p class="help">Problemas de acesso? Procure a secretaria da unidade.</p>
         </div>
       </form>
+
+      <div class="demo-box" aria-label="Contas de demonstração">
+        <p class="demo-title">Contas de demonstração (MVP)</p>
+        <div class="demo-list">
+          <button type="button" class="demo-chip" data-email="ana@etec.sp.gov.br" data-password="senha12345">Aluno</button>
+          <button type="button" class="demo-chip" data-email="professor@etec.sp.gov.br" data-password="senha12345">Professor</button>
+          <button type="button" class="demo-chip" data-email="admin@etec.sp.gov.br" data-password="senha12345">Coordenação</button>
+        </div>
+      </div>
     </section>
 
     <aside class="card aside-card" aria-label="Informações de acesso">
@@ -80,22 +89,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </ul>
       <div class="env-note alert">
         <strong>Ambiente local:</strong> este formulário usa a API de escrita em
-        <code>http://localhost:3000</code>.
+        <code id="api-label">http://localhost:3000</code>.
       </div>
     </aside>
   </div>
 
   <script>
+    import { setSession, getAccessToken } from '../lib/session';
+
     const form = document.querySelector<HTMLFormElement>('#login-form');
     const status = document.querySelector<HTMLParagraphElement>('#status');
     const submitBtn = document.querySelector<HTMLButtonElement>('#submit-btn');
+    const apiLabel = document.querySelector<HTMLElement>('#api-label');
     const apiBase = (import.meta.env.PUBLIC_API_WRITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+    if (apiLabel) apiLabel.textContent = apiBase;
+
+    // Se já estiver autenticado, vai direto para o boletim.
+    if (getAccessToken()) {
+      window.location.href = '/boletim';
+    }
 
     const setStatus = (message: string, kind: 'info' | 'error' | 'success' = 'info') => {
       if (!status) return;
       status.textContent = message;
       status.dataset.kind = kind;
     };
+
+    document.querySelectorAll<HTMLButtonElement>('.demo-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const email = document.querySelector<HTMLInputElement>('#email');
+        const password = document.querySelector<HTMLInputElement>('#password');
+        if (email) email.value = btn.dataset.email || '';
+        if (password) password.value = btn.dataset.password || '';
+        setStatus('Conta de demonstração preenchida. Clique em "Entrar".', 'info');
+        password?.focus();
+      });
+    });
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -124,10 +153,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
         if (res.ok) {
           const payload = await res.json().catch(() => null);
-          if (payload?.accessToken) localStorage.setItem('siga.accessToken', payload.accessToken);
-          if (payload?.refreshToken) localStorage.setItem('siga.refreshToken', payload.refreshToken);
-          setStatus('Login realizado com sucesso. Você já pode acessar o boletim.', 'success');
+          if (payload?.accessToken && payload?.refreshToken && payload?.user) {
+            setSession({
+              accessToken: payload.accessToken,
+              refreshToken: payload.refreshToken,
+              user: payload.user,
+            });
+          } else if (payload?.accessToken) {
+            localStorage.setItem('siga.accessToken', payload.accessToken);
+            if (payload?.refreshToken) localStorage.setItem('siga.refreshToken', payload.refreshToken);
+          }
+          setStatus('Login realizado com sucesso. Redirecionando...', 'success');
           submitBtn.textContent = 'Entrou';
+          window.setTimeout(() => { window.location.href = '/boletim'; }, 400);
           return;
         }
 
@@ -197,10 +235,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       font-weight: 700;
       flex: 0 0 auto;
     }
-    .env-note code {
-      font-size: 0.85em;
-      word-break: break-word;
+    .env-note code { font-size: 0.85em; word-break: break-word; }
+    .demo-box {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
     }
+    .demo-title { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 0.65rem; }
+    .demo-list { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .demo-chip {
+      border: 1px solid var(--border);
+      background: var(--surfaceAlt);
+      color: var(--text);
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .demo-chip:hover { border-color: #B9D1FF; background: #F7FAFF; }
     @media (max-width: 900px) {
       .login-layout { grid-template-columns: 1fr; }
       .login-card { max-width: none; }
