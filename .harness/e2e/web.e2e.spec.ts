@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Testes E2E do portal web (Astro).
  * @sdd SPEC-005
  * Executáveis quando `npm run dev:web` estiver ativo (PLAYWRIGHT_BASE_URL).
@@ -17,15 +17,15 @@ describe('SPEC-005 — Web (E2E)', () => {
   });
 
   it('CA-005.4: tokens de design possuem contraste adequado', () => {
-    // Contraste aproximado: primary (#0B5FFF) sobre surface (#FFFFFF)
-    expect(tokens.color.primary).toBe('#0B5FFF');
+    // Identidade: preto, vermelho e branco (base clara, texto escuro)
+    expect(tokens.color.primary).toBe('#C45C5C');
     expect(tokens.color.surface).toBe('#FFFFFF');
-    expect(tokens.color.text).toBe('#1B1F2A');
+    expect(tokens.color.text).toBe('#1A1A1A');
   });
 
   it('CA-005.3: layout define foco visível via tokens', () => {
-    expect(tokens.radius.md).toBe('8px');
-    expect(tokens.font.family).toContain('Inter');
+    expect(tokens.radius.md).toBe('12px');
+    expect(tokens.font.family).toContain('Plus Jakarta Sans');
   });
 
   it.skipIf(!process.env.PLAYWRIGHT_BASE_URL)('CA-005.2: nota aparece após lançamento', async () => {
