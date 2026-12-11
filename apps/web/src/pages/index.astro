@@ -2,10 +2,235 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Início">
-  <section class="card">
-    <h1>SIGA Etec</h1>
-    <p>Sistema de gestão acadêmica — ambiente de desenvolvimento.</p>
-    <p><a href="/login">Acessar com sua conta</a></p>
+<BaseLayout
+  title="Início"
+  description="SIGA Etec — acesso a boletim, frequência e serviços acadêmicos em um portal simples e acessível."
+>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Portal acadêmico</p>
+      <h1 class="page-title">Sua vida acadêmica, organizada em um só lugar.</h1>
+      <p class="page-lead">
+        O SIGA reúne boletim, frequência e serviços da Etec em uma experiência clara,
+        rápida e fácil de usar — no computador ou no celular.
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="/login">Entrar no portal</a>
+        <a class="btn btn-secondary" href="/boletim">Ver boletim</a>
+      </div>
+      <ul class="hero-points" aria-label="Destaques">
+        <li><span class="dot" aria-hidden="true"></span>Informações acadêmicas com clareza</li>
+        <li><span class="dot" aria-hidden="true"></span>Acesso seguro por perfil</li>
+        <li><span class="dot" aria-hidden="true"></span>Feito para funcionar bem no dia a dia</li>
+      </ul>
+    </div>
+
+    <div class="hero-panel card" aria-label="Resumo do portal">
+      <div class="panel-header">
+        <div>
+          <p class="panel-kicker">Acesso rápido</p>
+          <h2 class="panel-title">O que você encontra no SIGA</h2>
+        </div>
+        <span class="badge">Ambiente de desenvolvimento</span>
+      </div>
+      <div class="quick-list">
+        <a class="quick-item" href="/boletim">
+          <span class="quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="quick-text">
+            <strong>Boletim e notas</strong>
+            <span>Acompanhe resultados por disciplina.</span>
+          </span>
+        </a>
+        <a class="quick-item" href="/login">
+          <span class="quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-7 8a7 7 0 0 1 14 0" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="quick-text">
+            <strong>Área do aluno</strong>
+            <span>Entre com sua conta para ver seus dados.</span>
+          </span>
+        </a>
+        <div class="quick-item" role="listitem">
+          <span class="quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 12l2 2 4-5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 3l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6l7-3Z" />
+            </svg>
+          </span>
+          <span class="quick-text">
+            <strong>Dados protegidos</strong>
+            <span>Acesso com autenticação e perfis.</span>
+          </span>
+        </div>
+      </div>
+    </div>
   </section>
+
+  <section class="section" aria-labelledby="perfis-title">
+    <div class="section-head">
+      <p class="eyebrow">Para toda a comunidade</p>
+      <h2 id="perfis-title" class="section-title">Um portal para cada perfil</h2>
+      <p class="muted">O SIGA foi pensado para facilitar a rotina de quem estuda e de quem ensina.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card feature-card">
+        <div class="feature-icon" aria-hidden="true">A</div>
+        <h3>Alunos</h3>
+        <p class="muted">Consulte notas, frequência e informações da sua matrícula com rapidez.</p>
+      </article>
+      <article class="card feature-card">
+        <div class="feature-icon feature-icon-teal" aria-hidden="true">P</div>
+        <h3>Professores</h3>
+        <p class="muted">Registre lançamentos e acompanhe turmas com uma interface objetiva.</p>
+      </article>
+      <article class="card feature-card">
+        <div class="feature-icon feature-icon-warm" aria-hidden="true">C</div>
+        <h3>Coordenação</h3>
+        <p class="muted">Tenha visão organizada da gestão acadêmica para apoiar decisões.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="servicos-title">
+    <div class="info-banner card">
+      <div>
+        <p class="eyebrow">Serviços</p>
+        <h2 id="servicos-title" class="section-title">Transparência no acompanhamento escolar</h2>
+        <p class="muted">
+          Este é o ambiente inicial do novo SIGA. As próximas etapas conectam os módulos
+          acadêmicos, histórico e comunicação em uma base segura e confiável.
+        </p>
+      </div>
+      <div class="info-actions">
+        <a class="btn" href="/login">Acessar minha conta</a>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 1.5rem;
+      align-items: stretch;
+      margin-bottom: 1rem;
+    }
+    .hero-copy {
+      padding: 1rem 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+    .hero-points {
+      list-style: none;
+      padding: 0;
+      margin: 1.5rem 0 0;
+      display: grid;
+      gap: 0.7rem;
+      color: var(--muted);
+    }
+    .hero-points li { display: flex; align-items: center; gap: 0.65rem; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0a8f7a;
+      flex: 0 0 auto;
+      box-shadow: 0 0 0 4px #E8F7F1;
+    }
+    .hero-panel { padding: 1.25rem; }
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .panel-kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+    .panel-title { font-size: 1.2rem; letter-spacing: -0.01em; }
+    .quick-list { display: grid; gap: 0.75rem; }
+    .quick-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      padding: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      background: #FCFDFE;
+    }
+    a.quick-item:hover {
+      border-color: #B9D1FF;
+      background: #F7FAFF;
+      color: inherit;
+    }
+    .quick-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--primarySoft);
+      color: var(--primaryDark);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+    .quick-text { display: grid; gap: 0.15rem; }
+    .quick-text strong { font-size: 0.96rem; color: var(--text); }
+    .quick-text span { font-size: 0.86rem; color: var(--muted); }
+    .section { margin-top: 2rem; }
+    .section-head { margin-bottom: 1rem; display: grid; gap: 0.35rem; }
+    .section-title { font-size: 1.55rem; letter-spacing: -0.01em; }
+    .feature-card { display: grid; gap: 0.7rem; align-content: start; }
+    .feature-card h3 { font-size: 1.1rem; }
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primarySoft);
+      color: var(--primaryDark);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+    .feature-icon-teal { background: #E7F7F4; color: #0A7A67; }
+    .feature-icon-warm { background: #FFF4E2; color: #A65D00; }
+    .info-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFF 100%);
+    }
+    .info-banner .section-title { margin-bottom: 0.5rem; }
+    .info-actions { flex: 0 0 auto; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 0; }
+    }
+    @media (max-width: 640px) {
+      .info-banner { align-items: flex-start; flex-direction: column; }
+      .hero-actions .btn { width: 100%; }
+    }
+  </style>
 </BaseLayout>
