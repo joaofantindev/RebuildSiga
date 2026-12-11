@@ -23,10 +23,7 @@ const navItems = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content={tokens.color.background} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>{title} | SIGA Etec</title>
+    <title>{title} · SIGA Etec</title>
     <style
       define:vars={{
         primary: tokens.color.primary,
@@ -53,169 +50,196 @@ const navItems = [
       :root {
         color-scheme: dark;
         font-family: var(--font);
+        font-size: 14px;
         color: var(--text);
         background: var(--bg);
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
       }
       * { box-sizing: border-box; }
       body { margin: 0; min-width: 320px; background: var(--bg); }
       img { max-width: 100%; display: block; }
-      a { color: #F0A0A0; }
-      a:hover { color: #F2B8B8; }
+      a { color: #58a6ff; text-decoration: none; }
+      a:hover { text-decoration: underline; }
       p, h1, h2, h3, h4 { margin: 0; }
-      code { font-family: "Roboto Mono", ui-monospace, monospace; font-size: 0.9em; }
+      code {
+        font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+        font-size: 12px; padding: 0.2em 0.4em; background: rgba(110,118,129,0.2); border-radius: 6px;
+      }
+
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
 
       .skip-link {
         position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
       }
       .skip-link:focus {
-        left: 1rem; top: 1rem; width: auto; height: auto; padding: 0.75rem 1rem;
-        background: #2A2A2A; color: #F2ECEC; border-radius: 8px; box-shadow: var(--shadowMd); z-index: 1000;
+        left: 16px; top: 16px; width: auto; height: auto; padding: 8px 16px;
+        background: var(--surface); color: var(--text); border: 1px solid var(--primary);
+        border-radius: 6px; box-shadow: var(--shadowMd); z-index: 1000;
       }
 
-      /* App bar (Google-like) */
+      /* Header (GitHub-like) */
       .site-header {
         position: sticky; top: 0; z-index: 20;
-        background: #1A1A1A;
-        border-bottom: 1px solid #2E2A2A;
+        background: #010409;
+        border-bottom: 1px solid #21262d;
       }
-      .container { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
+      .container { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
       .header-inner {
         display: flex; align-items: center; justify-content: space-between;
-        gap: 1rem; padding: 0.75rem 0; flex-wrap: wrap; min-height: 64px;
+        gap: 16px; padding: 16px 0; flex-wrap: wrap; min-height: 64px;
       }
       .brand {
-        display: inline-flex; align-items: center; gap: 0.75rem;
+        display: inline-flex; align-items: center; gap: 12px;
         text-decoration: none; color: inherit; min-width: 0;
       }
+      .brand:hover { text-decoration: none; opacity: 0.9; }
       .brand-mark {
-        width: 40px; height: 40px; border-radius: 12px;
-        background: #2A2A2A;
-        color: #E07A7A;
+        width: 32px; height: 32px; border-radius: 999px;
+        background: #e6edf3;
+        color: #0d1117;
         display: grid; place-items: center;
-        font-weight: 700; font-size: 1.1rem;
-        border: 1px solid #3A3333;
+        font-weight: 700; font-size: 16px;
         flex: 0 0 auto;
+        transition: transform 150ms ease;
       }
+      .brand:hover .brand-mark { transform: scale(1.04); }
       .brand-name {
-        display: block; font-size: 1.25rem; font-weight: 500;
-        letter-spacing: 0; color: #F2ECEC;
+        display: block; font-size: 16px; font-weight: 600;
+        letter-spacing: -0.01em; color: #e6edf3; line-height: 1.25;
       }
       .brand-sub {
-        display: block; font-size: 0.78rem; color: #A8A0A0; letter-spacing: 0.01em;
+        display: block; font-size: 12px; color: #848d97; margin-top: 2px;
       }
 
-      .main-nav { display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+      .main-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .main-nav a {
-        text-decoration: none; color: #CFC6C6;
-        padding: 0.65rem 1rem; border-radius: 999px;
-        font-weight: 500; font-size: 0.875rem; letter-spacing: 0.01em;
+        text-decoration: none; color: #e6edf3;
+        padding: 8px 12px; border-radius: 6px;
+        font-weight: 500; font-size: 14px; line-height: 20px;
         transition: background-color 150ms ease, color 150ms ease;
         position: relative;
       }
-      .main-nav a:hover { color: #F2ECEC; background: #2A2626; }
+      .main-nav a:hover { color: #e6edf3; background: #21262d; text-decoration: none; }
       .main-nav a[aria-current='page'] {
-        color: #F2B8B8;
-        background: #3A2628;
+        color: #e6edf3;
+        background: transparent;
+      }
+      .main-nav a[aria-current='page']::after {
+        content: '';
+        position: absolute; left: 12px; right: 12px; bottom: -16px;
+        height: 2px; background: #f78166; border-radius: 2px;
       }
 
-      .page-main { padding: 2rem 0 3rem; }
-      .page-hero { margin-bottom: 1.5rem; }
+      .page-main { padding: 24px 0 48px; animation: fadeIn 200ms ease-out; }
+      .page-hero { margin-bottom: 24px; animation: fadeInUp 300ms ease-out; }
       .eyebrow {
-        display: inline-flex; align-items: center; gap: 0.5rem;
-        font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em;
-        text-transform: uppercase; color: #E07A7A; margin-bottom: 0.75rem;
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 12px; font-weight: 600; letter-spacing: 0;
+        color: #848d97; margin-bottom: 8px; text-transform: none;
       }
       .page-title {
-        font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2;
-        letter-spacing: -0.01em; margin-bottom: 0.6rem; color: #F5F0F0; font-weight: 400;
+        font-size: 24px; line-height: 1.25;
+        letter-spacing: -0.01em; margin-bottom: 8px; color: #e6edf3; font-weight: 600;
       }
-      .page-lead { color: var(--muted); font-size: 1rem; max-width: 68ch; line-height: 1.6; }
+      .page-lead { color: #848d97; font-size: 14px; max-width: 720px; line-height: 1.5; }
 
-      /* Surfaces / cards (Material-like) */
+      /* Boxes (GitHub-like) */
       .card {
         background: var(--surface);
-        border: 1px solid #333030;
-        border-radius: 16px;
-        padding: 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 16px;
         box-shadow: none;
-      }
-      .stack { display: grid; gap: 1rem; }
-      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-      .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-      .muted { color: var(--muted); }
-
-      /* Buttons (Material 3 inspired) */
-      .btn {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-        background: #E07A7A; color: #1A1212;
-        border: none; border-radius: 999px;
-        padding: 0.75rem 1.5rem;
-        font: inherit; font-weight: 500; font-size: 0.875rem; letter-spacing: 0.01em;
-        cursor: pointer; text-decoration: none;
-        transition: background-color 150ms ease, box-shadow 150ms ease;
-        min-height: 40px;
-      }
-      .btn:hover { background: #E88E8E; color: #1A1212; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
-      .btn:active { background: #CC6666; }
-      .btn-secondary {
-        background: transparent; color: #F2B8B8;
-        border: 1px solid #5A4A4A;
-      }
-      .btn-secondary:hover { background: #2A2424; color: #F2C8C8; border-color: #6A5555; box-shadow: none; }
-
-      /* Fields */
-      .field { display: grid; gap: 0.5rem; }
-      .field label { font-weight: 500; font-size: 0.875rem; color: #E0D8D8; }
-      .input {
-        width: 100%; padding: 0.9rem 1rem;
-        border: 1px solid #5A5050; border-radius: 8px;
-        font: inherit; font-size: 1rem; color: #F2ECEC;
-        background: #1A1A1A; min-height: 48px;
         transition: border-color 150ms ease, box-shadow 150ms ease;
       }
-      .input:hover { border-color: #8A7A7A; }
-      .input::placeholder { color: #7A7272; }
-      .help { font-size: 0.8rem; color: #A8A0A0; line-height: 1.5; }
-      .status { min-height: 1.25rem; font-size: 0.875rem; color: var(--muted); }
-      .status[data-kind='error'] { color: #F2A8A8; }
-      .status[data-kind='success'] { color: #A8D4BC; }
+      .stack { display: grid; gap: 16px; }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .muted { color: #848d97; }
+
+      /* Buttons (GitHub-like) */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        background: #238636; color: #ffffff;
+        border: 1px solid rgba(240,246,252,0.1); border-radius: 6px;
+        padding: 5px 16px;
+        font: inherit; font-weight: 500; font-size: 14px; line-height: 20px;
+        cursor: pointer; text-decoration: none;
+        transition: background-color 80ms cubic-bezier(0.33, 1, 0.68, 1), border-color 80ms ease;
+        min-height: 32px; white-space: nowrap;
+      }
+      .btn:hover { background: #2ea043; color: #ffffff; text-decoration: none; }
+      .btn:active { background: #238636; transition: none; }
+      .btn-secondary {
+        background: #21262d; color: #c9d1d9;
+        border: 1px solid #363b42;
+      }
+      .btn-secondary:hover { background: #292e36; border-color: #8b949e; color: #c9d1d9; }
+
+      /* Fields */
+      .field { display: grid; gap: 6px; }
+      .field label { font-weight: 600; font-size: 14px; color: #e6edf3; }
+      .input {
+        width: 100%; padding: 5px 12px;
+        border: 1px solid #30363d; border-radius: 6px;
+        font: inherit; font-size: 14px; line-height: 20px; color: #e6edf3;
+        background: #0d1117; min-height: 32px;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+      .input:hover { border-color: #6e7681; }
+      .input::placeholder { color: #6e7681; }
+      .help { font-size: 12px; color: #848d97; line-height: 1.5; }
+      .status { min-height: 20px; font-size: 12px; color: #848d97; }
+      .status[data-kind='error'] { color: #f85149; }
+      .status[data-kind='success'] { color: #3fb950; }
 
       .alert {
-        padding: 1rem 1rem; border-radius: 12px;
-        border: 1px solid #3A3333; background: #252222;
-        color: #D8D0D0; font-size: 0.9rem; line-height: 1.5;
+        padding: 12px 16px; border-radius: 6px;
+        border: 1px solid #30363d; background: #161b22;
+        color: #c9d1d9; font-size: 14px; line-height: 1.5;
       }
 
       /* Table */
-      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 6px; }
       table { width: 100%; border-collapse: collapse; min-width: 560px; }
-      th, td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid #333030; vertical-align: middle; }
+      th, td { padding: 8px 16px; text-align: left; border-bottom: 1px solid #21262d; vertical-align: middle; font-size: 14px; }
       th {
-        font-size: 0.78rem; text-transform: none; letter-spacing: 0.01em;
-        color: #CFC6C6; font-weight: 500; background: #1E1E1E;
+        font-size: 14px; color: #e6edf3; font-weight: 600; background: #161b22;
       }
-      tbody tr:hover { background: #252323; }
+      tbody tr:hover { background: #161b22; }
+      tbody tr:last-child td { border-bottom: 0; }
 
-      .badge {
+      .badge, .Label {
         display: inline-flex; align-items: center;
-        padding: 0.35rem 0.75rem; border-radius: 999px;
-        font-size: 0.75rem; font-weight: 500;
-        background: #3A2628; color: #F2B8B8; border: 1px solid #4A3234;
+        padding: 0 7px; border-radius: 999px;
+        font-size: 12px; font-weight: 500; line-height: 18px;
+        background: #1a2f45; color: #58a6ff; border: 1px solid #2a4a6a;
+        white-space: nowrap;
       }
-      .badge-success { background: #1F2D27; color: #A8D4BC; border-color: #2E4038; }
+      .badge-success { background: #1a2e22; color: #3fb950; border-color: #2a4a36; }
 
       .site-footer {
-        border-top: 1px solid #2E2A2A;
-        padding: 1.5rem 0 2rem; color: #A8A0A0; font-size: 0.85rem; background: #161616;
+        border-top: 1px solid #21262d;
+        padding: 24px 0 32px; color: #848d97; font-size: 12px; background: transparent;
       }
-      .footer-inner { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-      .footer-inner strong { color: #E0D8D8; font-weight: 500; }
+      .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .footer-inner strong { color: #c9d1d9; font-weight: 600; }
 
       a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-        outline: 2px solid #F2B8B8; outline-offset: 2px;
+        outline: 2px solid #2f81f7; outline-offset: 2px;
+        box-shadow: none;
+      }
+      .input:focus-visible {
+        outline: none; border-color: #2f81f7;
+        box-shadow: 0 0 0 3px rgba(47, 129, 247, 0.3);
       }
 
       @media (max-width: 900px) {
@@ -223,10 +247,12 @@ const navItems = [
         .grid-2 { grid-template-columns: 1fr; }
       }
       @media (max-width: 640px) {
-        .page-main { padding-top: 1.25rem; }
-        .card { padding: 1.1rem; }
-        .main-nav { width: 100%; }
-        .main-nav a { flex: 1; text-align: center; padding: 0.65rem 0.5rem; }
+        .container { width: min(1280px, calc(100% - 32px)); }
+        .page-main { padding-top: 16px; }
+        .card { padding: 16px; }
+        .main-nav { width: 100%; gap: 4px; }
+        .main-nav a { padding: 8px; font-size: 13px; }
+        .main-nav a[aria-current='page']::after { bottom: -8px; left: 8px; right: 8px; }
       }
     </style>
   </head>
@@ -235,7 +261,11 @@ const navItems = [
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/" aria-label="SIGA Etec - página inicial">
-          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-mark" aria-hidden="true">
+            <svg height="20" viewBox="0 0 16 16" width="20" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+          </span>
           <span>
             <span class="brand-name">SIGA</span>
             <span class="brand-sub">Sistema Acadêmico • Etec</span>
